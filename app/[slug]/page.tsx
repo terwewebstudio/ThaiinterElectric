@@ -6,6 +6,7 @@ import { metaDescription, pageMetadata } from '@/data/seo'
 const remapped = new Set(['main', 'about-2', 'contact-2', 'request-a-quote', 'requestprice', 'blog', 'mainen', 'abouten', 'contacten', 'contact-list', 'testsss'])
 const commerce = new Map([['shop', 'https://shop.thai-interelectric.co.th/'], ['cart', 'https://shop.thai-interelectric.co.th/cart/'], ['checkout', 'https://shop.thai-interelectric.co.th/checkout/'], ['my-account', 'https://shop.thai-interelectric.co.th/my-account/']])
 const aliases = new Map([['main', '/'], ['about-2', '/about'], ['contact-2', '/contact'], ['request-a-quote', '/contact'], ['requestprice', '/contact'], ['blog', '/articles'], ['mainen', '/en'], ['abouten', '/en/about'], ['contacten', '/en/contact'], ['contact-list', '/contact'], ['testsss', '/']])
+export const dynamicParams = false
 export function generateStaticParams() { return wordpressPages.filter((page) => !remapped.has(page.slug) && !commerce.has(page.slug)).map((page) => ({ slug: page.slug })) }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
