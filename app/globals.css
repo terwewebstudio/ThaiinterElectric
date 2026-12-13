@@ -27,4 +27,10 @@
 }
 
 /* Keep primary navigation available while scrolling on every screen size. */
-.site-header{position:sticky;top:0;z-index:50;background:var(--paper)}
+.site-header{position:relative;z-index:1;background:var(--paper)}
+.site-header-shell{height:83px;position:sticky;top:0;z-index:50;background:var(--paper)}
+@media(max-width:720px){
+  .site-header-shell{height:69px;position:relative;top:auto;z-index:1}
+  .site-header{position:relative}
+  .site-header.is-mobile-fixed{position:fixed;top:0;left:0;right:0;width:100%;margin:0}
+}
