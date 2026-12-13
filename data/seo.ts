@@ -13,7 +13,7 @@ export function sitePath(path: string) {
   const pathname = suffixAt === -1 ? path : path.slice(0, suffixAt)
   const suffix = suffixAt === -1 ? '' : path.slice(suffixAt)
   const isAsset = /(?:^|\/)[^/]+\.[^/]+$/.test(pathname)
-  const routePath = basePath && !isAsset && pathname !== '/' && !pathname.endsWith('/') ? `${pathname}/` : pathname
+  const routePath = !isAsset && pathname !== '/' && !pathname.endsWith('/') ? `${pathname}/` : pathname
   return `${basePath}${routePath}${suffix}`
 }
 
@@ -27,7 +27,7 @@ type PageMetadataInput = {
   path: string
   locale?: 'th_TH' | 'en_US'
   type?: 'website' | 'article'
-  languageAlternates?: Partial<Record<'th-TH' | 'en', string>>
+  languageAlternates?: Partial<Record<'th-TH' | 'en' | 'x-default', string>>
 }
 
 export function pageMetadata({ title, description, path, locale = 'th_TH', type = 'website', languageAlternates }: PageMetadataInput): Metadata {
@@ -38,7 +38,10 @@ export function pageMetadata({ title, description, path, locale = 'th_TH', type 
   return {
     title: { absolute: fullTitle },
     description,
-    alternates: { canonical: pageUrl, ...(languages ? { languages } : {}) },
+    alternates: { canonical: pageUrl, ...(languages ? { languages: { ...languages, 'x-default': languages['x-default'] ?? absoluteSiteUrl('/') } } : {}) },
+    keywords: locale === 'th_TH'
+      ? ['ไฟฟ้าโรงงาน', 'อุปกรณ์ไฟฟ้าโรงงาน', 'ระบบไฟฟ้าอุตสาหกรรม', 'อุปกรณ์ไฟฟ้าอุตสาหกรรม', 'ผู้จำหน่ายอุปกรณ์ไฟฟ้าโรงงาน']
+      : ['factory electrical equipment', 'industrial electrical supplies', 'factory power distribution', 'industrial automation'],
     openGraph: {
       title: fullTitle,
       description,
@@ -58,16 +61,24 @@ export function pageMetadata({ title, description, path, locale = 'th_TH', type 
 }
 
 export function metaDescription(value: string, maxLength = 160) {
-  const text = value
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/\s+/g, ' ')
-    .trim()
+  const namedEntities: Record<string, string> = {
+    nbsp: ' ', amp: '&', quot: '"', apos: "'", lt: '<', gt: '>',
+    hellip: '…', ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’',
+    ldquo: '“', rdquo: '”', bull: '•', trade: '™', copy: '©', reg: '®',
+  }
+  let text = value.replace(/<[^>]*>/g, ' ')
+  // WordPress excerpts can contain double-encoded entities, so decode a few passes.
+  for (let pass = 0; pass < 3; pass++) {
+    text = text
+      .replace(/&(#\d+|#x[\da-f]+|[a-z]+);/gi, (entity, code: string) => {
+        if (code[0] === '#') {
+          const numeric = code[1]?.toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : Number(code.slice(1))
+          return Number.isFinite(numeric) && numeric <= 0x10ffff ? String.fromCodePoint(numeric) : entity
+        }
+        return namedEntities[code.toLowerCase()] ?? entity
+      })
+  }
+  text = text.replace(/\s+/g, ' ').trim()
   const characters = Array.from(text)
   return characters.length > maxLength ? `${characters.slice(0, maxLength - 1).join('')}…` : text
 }

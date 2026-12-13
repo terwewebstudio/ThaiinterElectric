@@ -24,6 +24,6 @@ export default async function LegacyPage({ params }: { params: Promise<{ slug: s
   if (alias) permanentRedirect(alias)
   const page = wordpressPages.find((x) => x.slug === slug)
   if (!page) notFound()
-  const html = sanitizeHtml(page.html, { allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img', 'figure', 'figcaption', 'iframe', 'u', 's', 'hr']), allowedAttributes: { ...sanitizeHtml.defaults.allowedAttributes, '*': ['class', 'id'], a: ['href', 'target', 'rel'], img: ['src', 'alt', 'title', 'width', 'height', 'loading'], iframe: ['src', 'title', 'width', 'height', 'allow', 'allowfullscreen'] }, allowedIframeHostnames: ['www.youtube.com', 'youtube.com', 'www.google.com'] })
+  const html = sanitizeHtml(page.html, { allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img', 'figure', 'figcaption', 'iframe', 'u', 's', 'hr']), allowedAttributes: { ...sanitizeHtml.defaults.allowedAttributes, '*': ['class', 'id'], a: ['href', 'target', 'rel'], img: ['src', 'alt', 'title', 'width', 'height', 'loading'], iframe: ['src', 'title', 'width', 'height', 'allow', 'allowfullscreen'] }, allowedIframeHostnames: ['www.youtube.com', 'youtube.com', 'www.google.com'], transformTags: { h1: sanitizeHtml.simpleTransform('h2', {}, false) } })
   return <main className="legacy-page wrap"><span className="eyebrow">THAI-INTER ELECTRIC · ARCHIVE</span><h1>{page.title}</h1><article className="wordpress-body" dangerouslySetInnerHTML={{ __html: html }} /></main>
 }

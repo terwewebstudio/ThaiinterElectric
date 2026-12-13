@@ -2,7 +2,7 @@ import { brands, productGroups } from '@/data/content'
 import { ButtonLink, Eyebrow, PageIntro } from '@/components/ui'
 import { pageMetadata } from '@/data/seo'
 
-export const metadata = pageMetadata({ title: 'อุปกรณ์ไฟฟ้าโรงงานและระบบอุตสาหกรรม', description: 'รวมอุปกรณ์ไฟฟ้าโรงงานอุตสาหกรรม ระบบจ่ายไฟและตู้ MDB, Circuit Breaker, Motor Control, PLC, Inverter, สายไฟ และไฟส่องสว่าง พร้อมบริการให้คำปรึกษา', path: '/products' })
+export const metadata = pageMetadata({ title: 'อุปกรณ์ไฟฟ้าโรงงานและระบบอุตสาหกรรม', description: 'รวมอุปกรณ์ไฟฟ้าโรงงานอุตสาหกรรม ระบบจ่ายไฟและตู้ MDB, Circuit Breaker, Motor Control, PLC, Inverter, สายไฟ และไฟส่องสว่าง พร้อมบริการให้คำปรึกษา', path: '/products', languageAlternates: { 'th-TH': '/products', en: '/en/products' } })
 
 export default function ProductsPage() {
   return <main><PageIntro label="PRODUCTS & SERVICES" title={<>ไฟฟ้าโรงงาน<br /><span>ครบทุกระบบ</span></>} description="ตัวแทนจำหน่ายอุปกรณ์ไฟฟ้าโรงงานอุตสาหกรรม ครอบคลุมตั้งแต่ระบบไฟฟ้ากำลังจนถึงระบบควบคุมและติดตั้ง" />

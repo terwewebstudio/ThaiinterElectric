@@ -13,7 +13,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(absoluteSiteUrl('/')),
   title: { default: 'ไฟฟ้าโรงงาน ครบวงจร | Thai-Inter Electric Industries', template: '%s | Thai-Inter Electric Industries' },
   description: 'ศูนย์รวมอุปกรณ์ไฟฟ้าโรงงานอุตสาหกรรมจากแบรนด์ชั้นนำ พร้อมให้คำปรึกษาและจัดส่งทั่วประเทศโดย Thai-Inter Electric Industries ผู้แทนจำหน่ายตั้งแต่ปี พ.ศ. 2531',
-  alternates: { canonical: absoluteSiteUrl('/') },
+  keywords: ['ไฟฟ้าโรงงาน', 'อุปกรณ์ไฟฟ้าโรงงาน', 'ระบบไฟฟ้าอุตสาหกรรม', 'ผู้จำหน่ายอุปกรณ์ไฟฟ้าโรงงาน'],
+  alternates: { canonical: absoluteSiteUrl('/'), languages: { 'th-TH': absoluteSiteUrl('/'), en: absoluteSiteUrl('/en'), 'x-default': absoluteSiteUrl('/') } },
   openGraph: {
     title: 'ไฟฟ้าโรงงาน ครบวงจร | Thai-Inter Electric Industries',
     description: 'ศูนย์รวมอุปกรณ์ไฟฟ้าโรงงานอุตสาหกรรมจากแบรนด์ชั้นนำ พร้อมให้คำปรึกษาและจัดส่งทั่วประเทศ',
@@ -35,30 +36,55 @@ export const metadata: Metadata = {
 
 const organizationJsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'Organization',
-  '@id': `${absoluteSiteUrl('/')}#organization`,
-  name: company.englishName,
-  alternateName: company.name,
-  url: absoluteSiteUrl('/'),
-  logo: absoluteSiteUrl(brandLogoUrl),
-  email: company.email,
-  telephone: '+66-2-529-3960',
-  areaServed: { '@type': 'Country', name: 'Thailand' },
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: '54/38-39 หมู่ 13 ถนนพหลโยธิน',
-    addressLocality: 'ตำบลคลองหนึ่ง อำเภอคลองหลวง',
-    addressRegion: 'ปทุมธานี',
-    postalCode: '12120',
-    addressCountry: 'TH',
-  },
-  contactPoint: {
-    '@type': 'ContactPoint',
-    telephone: '+66-2-529-3960',
-    email: company.email,
-    contactType: 'customer service',
-    availableLanguage: ['Thai', 'English'],
-  },
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${absoluteSiteUrl('/')}#website`,
+      url: absoluteSiteUrl('/'),
+      name: siteName,
+      inLanguage: ['th-TH', 'en'],
+      publisher: { '@id': `${absoluteSiteUrl('/')}#organization` },
+    },
+    {
+      '@type': 'Organization',
+      '@id': `${absoluteSiteUrl('/')}#organization`,
+      name: company.englishName,
+      alternateName: company.name,
+      url: absoluteSiteUrl('/'),
+      logo: absoluteSiteUrl(brandLogoUrl),
+      email: company.email,
+      telephone: '+66-2-529-3960',
+      areaServed: { '@type': 'Country', name: 'Thailand' },
+      contactPoint: {
+        '@type': 'ContactPoint',
+        telephone: '+66-2-529-3960',
+        email: company.email,
+        contactType: 'customer service',
+        availableLanguage: ['Thai', 'English'],
+      },
+      subOrganization: company.branches.map((branch, index) => ({ '@id': `${absoluteSiteUrl('/')}#location-${index + 1}` })),
+    },
+    ...company.branches.map((branch, index) => {
+      const location = [
+        { streetAddress: '54/38-39 Moo 13, Phahonyothin Road', addressLocality: 'Khlong Nueng, Khlong Luang', addressRegion: 'Pathum Thani', postalCode: '12120' },
+        { streetAddress: '111/66 Moo 6', addressLocality: 'Don Hua Lo, Mueang Chonburi', addressRegion: 'Chonburi', postalCode: '20000' },
+        { streetAddress: '16 Nakhon Sawan Road', addressLocality: 'Wat Sommanat, Pom Prap Sattru Phai', addressRegion: 'Bangkok', postalCode: '10100' },
+      ][index]
+      return {
+      '@type': 'LocalBusiness',
+      '@id': `${absoluteSiteUrl('/')}#location-${index + 1}`,
+      name: `${company.englishName} — ${branch.name}`,
+      branchOf: { '@id': `${absoluteSiteUrl('/')}#organization` },
+      url: absoluteSiteUrl('/contact'),
+      telephone: branch.phone.replace(/[^\d+]/g, ''),
+      address: {
+        '@type': 'PostalAddress',
+        ...location,
+        addressCountry: 'TH',
+      },
+      }
+    }),
+  ],
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
