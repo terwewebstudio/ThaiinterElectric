@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next'
 import { wordpressPosts } from '@/data/wordpress-content'
 import { absoluteSiteUrl } from '@/data/seo'
 
-const publicPages = ['/', '/about', '/products', '/articles', '/contact', '/en', '/en/about', '/en/contact', '/privacy-policy']
+const publicPages = ['/', '/about', '/products', '/articles', '/contact', '/en', '/en/about', '/en/products', '/en/contact', '/privacy-policy']
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages: MetadataRoute.Sitemap = publicPages.map((path) => ({ url: absoluteSiteUrl(path) }))

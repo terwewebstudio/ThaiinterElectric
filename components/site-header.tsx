@@ -7,7 +7,8 @@ import { sitePath } from '@/data/seo'
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
-  const english = usePathname().startsWith('/en')
+  const pathname = usePathname()
+  const english = pathname.startsWith('/en')
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false)
@@ -16,7 +17,7 @@ export function SiteHeader() {
     return () => window.removeEventListener('keydown', closeOnEscape)
   }, [])
   const links = english
-    ? [['Home', '/en'], ['Products & Services', '/en/about'], ['Online Catalogue', 'https://drive.google.com/'], ['Shop', 'https://shop.thai-interelectric.co.th/'], ['About us', '/en/about'], ['Insights', '/articles']]
+    ? [['Home', '/en'], ['Products & Services', '/en/products'], ['Online Catalogue', 'https://drive.google.com/'], ['Shop', 'https://shop.thai-interelectric.co.th/'], ['About us', '/en/about'], ['Insights', '/articles']]
     : [['หน้าหลัก', '/'], ['สินค้าไฟฟ้าโรงงาน', '/products'], ['แคตตาล็อกออนไลน์', 'https://drive.google.com/'], ['Shop', 'https://shop.thai-interelectric.co.th/'], ['เกี่ยวกับเรา', '/about'], ['บทความ', '/articles']]
   return <>
     <div className="topbar"><b>อุปกรณ์ไฟฟ้าอุตสาหกรรม</b><span>ครบครัน พร้อมส่ง · ส่งคำขอใบเสนอราคาได้เลย</span><a href={sitePath('/contact')}>ติดต่อทีมงาน <span>↗</span></a></div>
