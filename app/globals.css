@@ -25,3 +25,6 @@
   .menu-toggle.is-open span:last-child{transform:translateY(-3.5px) rotate(-45deg)}
   .nav-links{left:0;right:0;top:68px}
 }
+
+/* Keep primary navigation available while scrolling on every screen size. */
+.site-header{position:sticky;top:0;z-index:50;background:var(--paper)}
